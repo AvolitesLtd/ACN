@@ -1,13 +1,9 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.OMEx
 {
-    public class OMExClearDMXDeviceStatus:OMExHeader
+    public class OMExClearDMXDeviceStatus : OMExHeaderBase
     {
         public new const string PacketType = "CDDS";
 
@@ -36,6 +32,18 @@ namespace LXProtocols.Citp.Packets.OMEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            int totalDevicesSize = 0;
+            for (int i = 0; i < Devices.Count; i++)
+            {
+                totalDevicesSize += SizeOfUcs1(Devices[i].DMXConnectionsString);
+            }
+            return HeaderSize + SizeOfUcs2(StatusIdentifier) + sizeof(ushort) + totalDevicesSize;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -54,6 +62,7 @@ namespace LXProtocols.Citp.Packets.OMEx
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
