@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.SDmx
 {
-    public class SDmxChannelBlock:SDmxHeader
+    public class SDmxChannelBlock : SDmxHeaderBase
     {
         public new const string PacketType = "ChBk";
 
@@ -15,7 +10,7 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         public SDmxChannelBlock()
             : base(PacketType)
-        {    
+        {
         }
 
         #endregion
@@ -34,6 +29,14 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            const int size = HeaderSize + sizeof(byte) + sizeof(byte) + sizeof(ushort) + sizeof(ushort) + 512;
+            return size;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -45,13 +48,14 @@ namespace LXProtocols.Citp.Packets.SDmx
             ChannelLevels = data.ReadData(channelCount);
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
             data.Write(Blind);
             data.Write(UniverseIndex);
             data.Write(FirstChannel);
-            data.Write((ushort) ChannelLevels.Length);
+            data.Write((ushort)ChannelLevels.Length);
             data.Write(ChannelLevels);
         }
 

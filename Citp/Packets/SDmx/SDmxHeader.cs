@@ -1,48 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
-
-namespace LXProtocols.Citp.Packets.SDmx
+﻿namespace LXProtocols.Citp.Packets.SDmx
 {
-    public class SDmxHeader:CitpHeader
+    public class SDmxHeader : SDmxHeaderBase
     {
-        public const string PacketType = "SDMX";
+        public SDmxHeader(string contentType) : base(contentType) { }
 
-        #region Setup and Initialisation
-
-        public SDmxHeader(string contentType)
-            : base(PacketType)
+        /// <inheritdoc/>
+        public override int GetBufferSize()
         {
-            SDmxContentType = contentType;
+            return HeaderSize;
         }
-
-        #endregion
-
-        #region Packet Content
-
-        public string SDmxContentType { get; set; }
-
-        #endregion
-
-        #region Read/Write
-
-        public override void ReadData(CitpBinaryReader data)
-        {
-            base.ReadData(data);
-
-            SDmxContentType = data.ReadCookie();
-        }
-
-        public override void WriteData(CitpBinaryWriter data)
-        {
-            base.WriteData(data);
-            data.WriteCookie(SDmxContentType);
-
-        }
-
-        #endregion
     }
 }

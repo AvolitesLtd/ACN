@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.SDmx
 {
-    public class SDmxSetExternalSource:SDmxHeader
+    public class SDmxSetExternalSource : SDmxHeaderBase
     {
         public new const string PacketType = "SXSr";
 
@@ -15,7 +10,7 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         public SDmxSetExternalSource()
             : base(PacketType)
-        {    
+        {
         }
 
         #endregion
@@ -28,12 +23,20 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return HeaderSize + SizeOfUcs1(ConnectionString);
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
             ConnectionString = data.ReadUcs1();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);

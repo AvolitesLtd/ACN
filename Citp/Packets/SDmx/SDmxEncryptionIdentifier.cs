@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.SDmx
 {
-    public class SDmxEncryptionIdentifier:SDmxHeader
+    public class SDmxEncryptionIdentifier : SDmxHeaderBase
     {
         public new const string PacketType = "EnId";
 
@@ -15,7 +10,7 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         public SDmxEncryptionIdentifier()
             : base(PacketType)
-        {    
+        {
         }
 
         #endregion
@@ -28,12 +23,20 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return HeaderSize + SizeOfUcs1(Identifier);
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
             Identifier = data.ReadUcs1();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
