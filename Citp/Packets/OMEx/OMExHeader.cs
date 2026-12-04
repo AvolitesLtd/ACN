@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.OMEx
 {
-    public class OMExHeader:CitpHeader
+    public class OMExHeader : CitpHeader
     {
         public const string PacketType = "OMEX";
 
@@ -31,6 +26,12 @@ namespace LXProtocols.Citp.Packets.OMEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return base.GetBufferSize() + 2 + OMExContentType.Length;
+        }
+
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -45,7 +46,7 @@ namespace LXProtocols.Citp.Packets.OMEx
             base.WriteData(data);
 
             byte majorVersion = (byte)OMExVersion;
-            byte minorVersion = (byte)((OMExVersion - (float)majorVersion) * 10);
+            byte minorVersion = (byte)((OMExVersion - majorVersion) * 10);
             data.Write(majorVersion);
             data.Write(minorVersion);
             data.WriteCookie(OMExContentType);
