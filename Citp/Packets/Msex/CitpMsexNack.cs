@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexNack:CitpMsexHeader
+    public class CitpMsexNack : CitpMsexHeader
     {
         public new const string PacketType = "Nack";
 
@@ -33,11 +28,17 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return base.GetBufferSize() + ReceivedContentType.Length;
+        }
+
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
             ReceivedContentType = data.ReadCookie();
-            
+
         }
 
         public override void WriteData(CitpBinaryWriter data)

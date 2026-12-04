@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexEffectElementInformation:CitpMsexHeader
+    public class CitpMsexEffectElementInformation : CitpMsexHeader
     {
         public new const string PacketType = "EEIn";
 
@@ -39,7 +36,7 @@ namespace LXProtocols.Citp.Packets.Msex
             set { libraryId = value; }
         }
 
-        private List<EffectInfomation> elements = new List<EffectInfomation>();
+        private readonly List<EffectInfomation> elements = new List<EffectInfomation>();
 
         public List<EffectInfomation> Elements
         {
@@ -68,11 +65,11 @@ namespace LXProtocols.Citp.Packets.Msex
 
             public string EffectName { get; set; }
 
-            private List<string> effectParameterNames = new List<string>();
+            private readonly List<string> effectParameterNames = new List<string>();
 
             public List<string> EffectParameterNames
             {
-                get { return effectParameterNames; }                
+                get { return effectParameterNames; }
             }
 
             public override void ReadData(CitpBinaryReader data)
@@ -113,6 +110,25 @@ namespace LXProtocols.Citp.Packets.Msex
         #endregion
 
         #region Read/Write
+
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            int totalElementSize = 0;
+            for (int i = 0; i < Elements.Count; i++)
+            {
+                EffectInfomation element = Elements[i];
+                int totalParameterNameSize = 0;
+                for (int i1 = 0; i1 < element.EffectParameterNames.Count; i1++)
+                {
+                    string parameterName = element.EffectParameterNames[i1];
+                    totalParameterNameSize += parameterName.Length * 2 + 2;
+                }
+
+                totalElementSize += 1 + 4 + 1 + 1 + (element.EffectName.Length * 2 + 2) + 1 + totalParameterNameSize;
+            }
+            return base.GetBufferSize() + 4 + 2 + totalElementSize;
+        }
 
         public override void ReadData(CitpBinaryReader data)
         {

@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexGetElementInformation:CitpMsexHeader
+    public class CitpMsexGetElementInformation : CitpMsexHeader
     {
         public new const string PacketType = "GEIn";
 
@@ -31,18 +28,18 @@ namespace LXProtocols.Citp.Packets.Msex
 
         public byte LibraryNumber
         {
-            get  {  return LibraryId.ToNumber(); } 
+            get { return LibraryId.ToNumber(); }
         }
 
         private CitpMsexLibraryId libraryId = new CitpMsexLibraryId();
 
-        public CitpMsexLibraryId LibraryId 
+        public CitpMsexLibraryId LibraryId
         {
             get { return libraryId; }
             set { libraryId = value; }
         }
 
-        private List<byte> elementNumbers = new List<byte>();
+        private readonly List<byte> elementNumbers = new List<byte>();
 
         public List<byte> ElementNumbers
         {
@@ -52,6 +49,12 @@ namespace LXProtocols.Citp.Packets.Msex
         #endregion
 
         #region Read/Write
+
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return base.GetBufferSize() + 1 + 4 + 2 + ElementNumbers.Count;
+        }
 
         public override void ReadData(CitpBinaryReader data)
         {
@@ -66,7 +69,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
             int elementCount = (MsexVersion < CitpMsexVersions.Msex12Version) ? data.ReadByte() : data.ReadUInt16();
 
-            for(int n=0;n<elementCount;n++)
+            for (int n = 0; n < elementCount; n++)
                 ElementNumbers.Add(data.ReadByte());
         }
 
@@ -74,7 +77,7 @@ namespace LXProtocols.Citp.Packets.Msex
         {
             base.WriteData(data);
 
-            data.Write((byte) LibraryType);
+            data.Write((byte)LibraryType);
 
             if (MsexVersion < CitpMsexVersions.Msex11Version)
                 data.Write(LibraryNumber);
@@ -82,9 +85,9 @@ namespace LXProtocols.Citp.Packets.Msex
                 data.WriteMsexLibraryId(LibraryId);
 
             if (MsexVersion < CitpMsexVersions.Msex12Version)
-                data.Write((byte) ElementNumbers.Count);
+                data.Write((byte)ElementNumbers.Count);
             else
-                data.Write((UInt16) ElementNumbers.Count);
+                data.Write((UInt16)ElementNumbers.Count);
 
             foreach (byte number in ElementNumbers)
                 data.Write(number);

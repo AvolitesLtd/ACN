@@ -1,19 +1,16 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexServerInformation: CitpMsexHeader
+    public class CitpMsexServerInformation : CitpMsexHeader
     {
         public new const string PacketType = "SInf";
 
         #region Constructors
 
-        public CitpMsexServerInformation():base()
+        public CitpMsexServerInformation() : base()
         {
             LayerContentType = PacketType;
         }
@@ -37,30 +34,30 @@ namespace LXProtocols.Citp.Packets.Msex
 
         public byte ProductVersionBugfix { get; set; }
 
-        private List<Version> supportedMsexVersions = new List<Version>();
+        private readonly List<Version> supportedMsexVersions = new List<Version>();
 
-        public List<Version> SupportedMsexVersions 
+        public List<Version> SupportedMsexVersions
         {
             get { return supportedMsexVersions; }
         }
 
         public UInt16 SupportedLibraryTypes { get; set; }
 
-        private List<string> thumbnailFormats = new List<string>();
+        private readonly List<string> thumbnailFormats = new List<string>();
 
-        public List<string> ThumbnailFormats 
+        public List<string> ThumbnailFormats
         {
             get { return thumbnailFormats; }
         }
 
-        private List<string> streamFormats = new List<string>();
+        private readonly List<string> streamFormats = new List<string>();
 
         public List<string> StreamFormats
         {
             get { return streamFormats; }
         }
 
-        private List<DmxDescriptor> dmxLayers = new List<DmxDescriptor>();
+        private readonly List<DmxDescriptor> dmxLayers = new List<DmxDescriptor>();
 
         public List<DmxDescriptor> DmxLayers
         {
@@ -70,6 +67,15 @@ namespace LXProtocols.Citp.Packets.Msex
         #endregion
 
         #region Read/Write
+
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            int totalThumbnailFormatSize = 0;
+            int totalStreamFormatSize = 0;
+            int totalDmxDescSize = 0;
+            return base.GetBufferSize() + UUID.Length + 1 + ProductName.Length * 2 + 2 + 1 + 1 + 1 + 1 + SupportedMsexVersions.Count * 2 + 2 + 1 + totalThumbnailFormatSize + 1 + totalStreamFormatSize + 1 + totalDmxDescSize;
+        }
 
         public override void ReadData(CitpBinaryReader data)
         {
@@ -106,7 +112,7 @@ namespace LXProtocols.Citp.Packets.Msex
                 if (DmxDescriptor.TryParse(data.ReadUcs1(), out dmx))
                     DmxLayers.Add(dmx);
             }
-                
+
         }
 
         public override void WriteData(CitpBinaryWriter data)
@@ -122,22 +128,22 @@ namespace LXProtocols.Citp.Packets.Msex
             {
                 data.Write(ProductVersionBugfix);
 
-                data.Write((byte) SupportedMsexVersions.Count);
+                data.Write((byte)SupportedMsexVersions.Count);
                 foreach (Version version in SupportedMsexVersions)
                     data.Write(version.ToMsexShort());
 
                 data.Write(SupportedLibraryTypes);
 
-                data.Write((byte) ThumbnailFormats.Count);
+                data.Write((byte)ThumbnailFormats.Count);
                 foreach (string format in ThumbnailFormats)
                     data.WriteCookie(format.PadRight(4, ' '));
 
-                data.Write((byte) StreamFormats.Count);
+                data.Write((byte)StreamFormats.Count);
                 foreach (string format in StreamFormats)
                     data.WriteCookie(format.PadRight(4, ' '));
             }
 
-            data.Write((byte) DmxLayers.Count);
+            data.Write((byte)DmxLayers.Count);
 
             if (MsexVersion > CitpMsexVersions.Msex11Version)
             {

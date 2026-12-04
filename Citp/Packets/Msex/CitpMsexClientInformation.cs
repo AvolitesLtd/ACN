@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexClientInformation:CitpMsexHeader
+    public class CitpMsexClientInformation : CitpMsexHeader
     {
         public new const string PacketType = "CInf";
 
@@ -28,7 +25,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Packet Content
 
-        private List<Version> supportedMSEXVersions = new List<Version>();
+        private readonly List<Version> supportedMSEXVersions = new List<Version>();
 
         public List<Version> SupportedMSEXVersions
         {
@@ -38,6 +35,12 @@ namespace LXProtocols.Citp.Packets.Msex
         #endregion
 
         #region Read/Write
+
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return base.GetBufferSize() + 1 + SupportedMSEXVersions.Count * 2;
+        }
 
         public override void ReadData(CitpBinaryReader data)
         {

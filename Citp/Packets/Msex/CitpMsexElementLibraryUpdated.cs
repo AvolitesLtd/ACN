@@ -1,14 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
+﻿using LXProtocols.Citp.IO;
 using System.Collections;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexElementLibraryUpdated:CitpMsexHeader
+    public class CitpMsexElementLibraryUpdated : CitpMsexHeader
     {
         public new const string PacketType = "ELUp";
 
@@ -71,7 +66,7 @@ namespace LXProtocols.Citp.Packets.Msex
         /// </remarks>
         public BitArray AffectedElements
         {
-            get { return affectedElements;}
+            get { return affectedElements; }
             set { affectedElements = value; }
         }
 
@@ -95,6 +90,12 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return base.GetBufferSize() + 1 + 4 + 1 + 32 + 32;
+        }
+
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -106,7 +107,7 @@ namespace LXProtocols.Citp.Packets.Msex
             else
                 LibraryId = data.ReadMsexLibraryId();
 
-            UpdateFlags = (MsexUpdateFlags) data.ReadByte();
+            UpdateFlags = (MsexUpdateFlags)data.ReadByte();
 
             if (MsexVersion >= CitpMsexVersions.Msex12Version)
             {
@@ -126,12 +127,12 @@ namespace LXProtocols.Citp.Packets.Msex
             else
                 data.WriteMsexLibraryId(LibraryId);
 
-            data.Write((byte) UpdateFlags);
+            data.Write((byte)UpdateFlags);
 
             if (MsexVersion >= CitpMsexVersions.Msex12Version)
             {
                 byte[] elementsData = new byte[32];
-                AffectedElements.CopyTo(elementsData,0);
+                AffectedElements.CopyTo(elementsData, 0);
                 data.Write(elementsData);
 
                 byte[] libraryData = new byte[32];

@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexMediaElementInformation:CitpMsexHeader
+    public class CitpMsexMediaElementInformation : CitpMsexHeader
     {
         public new const string PacketType = "MEIn";
 
@@ -27,9 +24,9 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Packet Content
 
-        public byte LibraryNumber 
+        public byte LibraryNumber
         {
-            get{ return LibraryId.ToNumber(); }
+            get { return LibraryId.ToNumber(); }
         }
 
         private CitpMsexLibraryId libraryId = new CitpMsexLibraryId();
@@ -40,7 +37,7 @@ namespace LXProtocols.Citp.Packets.Msex
             set { libraryId = value; }
         }
 
-        private List<MediaInformation> elements = new List<MediaInformation>();
+        private readonly List<MediaInformation> elements = new List<MediaInformation>();
 
         public List<MediaInformation> Elements
         {
@@ -74,7 +71,7 @@ namespace LXProtocols.Citp.Packets.Msex
             public UInt16 MediaWidth;
 
             public UInt16 MediaHeight;
-            
+
             public UInt32 MediaLength;
 
             public byte MediaFPS;
@@ -117,6 +114,13 @@ namespace LXProtocols.Citp.Packets.Msex
         #endregion
 
         #region Read/Write
+
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            int totalMediaInfoSize = 0;
+            return base.GetBufferSize() + 4 + 2 + totalMediaInfoSize;
+        }
 
         public override void ReadData(CitpBinaryReader data)
         {

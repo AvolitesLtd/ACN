@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
+using System;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
@@ -11,7 +7,7 @@ namespace LXProtocols.Citp.Packets.Msex
     /// A base class for CitpMsexGetElementLibraryThumbnail and CitpMsexGetElementThumbnail 
     /// The messages share much of the same data.
     /// </summary>
-    public abstract class CitpMsexGetElementThumbnailBase:CitpMsexHeader
+    public abstract class CitpMsexGetElementThumbnailBase : CitpMsexHeader
     {
         #region Constructors
 
@@ -26,6 +22,7 @@ namespace LXProtocols.Citp.Packets.Msex
         }
 
         #endregion
+
         #region Packet Content
 
         public string ThumbnailFormat { get; set; }
@@ -38,19 +35,25 @@ namespace LXProtocols.Citp.Packets.Msex
 
         public MsexElementType LibraryType { get; set; }
 
-        
+
         #endregion
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return base.GetBufferSize();
+        }
+
         public override void ReadData(CitpBinaryReader data)
         {
-            base.ReadData(data);            
+            base.ReadData(data);
         }
 
         public override void WriteData(CitpBinaryWriter data)
         {
-            base.WriteData(data);                
+            base.WriteData(data);
         }
 
         #endregion

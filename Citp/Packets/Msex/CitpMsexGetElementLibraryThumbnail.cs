@@ -1,9 +1,7 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
@@ -32,16 +30,22 @@ namespace LXProtocols.Citp.Packets.Msex
             get { return LibraryIds.Select(x => x.ToNumber()).ToList(); }
         }
 
-        private List<CitpMsexLibraryId> libraryIds = new List<CitpMsexLibraryId>();
+        private readonly List<CitpMsexLibraryId> libraryIds = new List<CitpMsexLibraryId>();
 
         public List<CitpMsexLibraryId> LibraryIds
         {
-            get { return libraryIds; }            
+            get { return libraryIds; }
         }
-        
+
         #endregion
 
         #region Read/Write
+
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return base.GetBufferSize() + ThumbnailFormat.Length + 2 + 2 + 1 + 1 + 2 + (LibraryIds.Count * 4);
+        }
 
         public override void ReadData(CitpBinaryReader data)
         {
@@ -68,7 +72,7 @@ namespace LXProtocols.Citp.Packets.Msex
                     LibraryIds.Add(data.ReadMsexLibraryId());
                 }
             }
-            
+
         }
 
         public override void WriteData(CitpBinaryWriter data)
@@ -100,7 +104,7 @@ namespace LXProtocols.Citp.Packets.Msex
                     data.WriteMsexLibraryId(id);
                 }
             }
-                
+
         }
 
         #endregion
