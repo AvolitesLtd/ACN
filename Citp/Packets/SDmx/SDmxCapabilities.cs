@@ -1,9 +1,5 @@
 ﻿using LXProtocols.Citp.IO;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.SDmx
 {
@@ -17,15 +13,15 @@ namespace LXProtocols.Citp.Packets.SDmx
         ETCNet2ExternalSource = 103
     }
 
-    public class SDmxCapabilities : SDmxHeader
+    public class SDmxCapabilities : SDmxHeaderBase
     {
         public new const string PacketType = "Capa";
 
-                #region Setup and Initialisation
+        #region Setup and Initialisation
 
         public SDmxCapabilities()
             : base(PacketType)
-        {    
+        {
         }
 
         #endregion
@@ -44,6 +40,13 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return HeaderSize + 2 + Capabilities.Count * 2;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -51,15 +54,16 @@ namespace LXProtocols.Citp.Packets.SDmx
             int count = data.ReadUInt16();
             for (int n = 0; n < count; n++)
             {
-                Capabilities.Add((DmxCapabilities) data.ReadUInt16());
+                Capabilities.Add((DmxCapabilities)data.ReadUInt16());
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
 
-            data.Write((ushort) Capabilities.Count);
+            data.Write((ushort)Capabilities.Count);
             foreach (DmxCapabilities capability in Capabilities)
                 data.Write((ushort)capability);
         }

@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.SDmx
 {
-    public class SDmxUniverseName:SDmxHeader
+    public class SDmxUniverseName : SDmxHeaderBase
     {
         public new const string PacketType = "UNam";
 
@@ -15,7 +10,7 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         public SDmxUniverseName()
             : base(PacketType)
-        {    
+        {
         }
 
         #endregion
@@ -30,6 +25,13 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return HeaderSize + 1 + UniverseName?.Length ?? 0 + 1;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -37,6 +39,7 @@ namespace LXProtocols.Citp.Packets.SDmx
             UniverseName = data.ReadUcs1();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
