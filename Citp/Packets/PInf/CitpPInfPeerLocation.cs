@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.PInf
 {
-    public class CitpPInfPeerLocation : CitpPInfHeader
+    public class CitpPInfPeerLocation : CitpPInfHeaderBase
     {
         public new const string PacketType = "PLoc";
 
@@ -39,6 +34,13 @@ namespace LXProtocols.Citp.Packets.PInf
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return HeaderSize + 2 + Type.Length + 1 + Name.Length + 1 + State.Length + 1;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -49,6 +51,7 @@ namespace LXProtocols.Citp.Packets.PInf
             State = data.ReadUcs1();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
