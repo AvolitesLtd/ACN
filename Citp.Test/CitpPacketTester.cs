@@ -54,7 +54,7 @@ namespace LXProtocols.Citp.Test
         /// </summary>
         /// <param name="citpMessage">The citp message.</param>
         /// <returns>The read packet.</returns>
-        public static CitpPacket SendAndReceivePeerInformationPacket(CitpPInfHeader citpMessage)
+        public static CitpPacket SendAndReceivePeerInformationPacket(CitpPInfHeaderBase citpMessage)
         {            
             CitpPInfHeader received = SendAndReceivePacket(citpMessage) as CitpPInfHeader;
             Assert.AreEqual(received.LayerContentType, citpMessage.LayerContentType);
@@ -68,7 +68,7 @@ namespace LXProtocols.Citp.Test
         /// <param name="citpMessage">The citp message.</param>
         /// <param name="mtuSize">The MTU size to simulate when writing an reading the packet. The MTU size determines the size at which the packet is fragmented.</param>
         /// <returns>The read packet.</returns>
-        public static CitpPacket SendAndReceivePacket(CitpHeader citpMessage, int mtuSize = 1500)
+        public static CitpPacket SendAndReceivePacket(CitpHeaderBase citpMessage, int mtuSize = 1500)
         {
             CitpRecieveData messageStream = WriteToMemoryStream(citpMessage);
             CitpHeader received = ReceiveFromStream(messageStream, mtuSize);
@@ -84,7 +84,7 @@ namespace LXProtocols.Citp.Test
         /// </summary>
         /// <param name="citpMessage">The citp message.</param>
         /// <returns>The read packet.</returns>
-        private static CitpRecieveData WriteToMemoryStream(CitpHeader citpMessage)
+        private static CitpRecieveData WriteToMemoryStream(CitpHeaderBase citpMessage)
         {
             CitpRecieveData data = new CitpRecieveData();
             CitpBinaryWriter writer = new CitpBinaryWriter(data);
