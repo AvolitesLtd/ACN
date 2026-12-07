@@ -1,14 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.Packets;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexElementLibraryInformation:CitpMsexHeader
+    public class CitpMsexElementLibraryInformation : CitpMsexHeader
     {
         public new const string PacketType = "ELIn";
 
@@ -30,7 +26,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         public MsexElementType LibraryType { get; set; }
 
-        private List<ElementLibraryInformation> libraries = new List<ElementLibraryInformation>();
+        private readonly List<ElementLibraryInformation> libraries = new List<ElementLibraryInformation>();
 
         public List<ElementLibraryInformation> Libraries
         {
@@ -75,7 +71,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
             public byte DmxRangeMax;
 
-            public string Name;            
+            public string Name;
 
             public UInt16 LibraryCount;
 
@@ -124,11 +120,11 @@ namespace LXProtocols.Citp.Packets.Msex
                 }
                 else if (MsexVersion == CitpMsexVersions.Msex11Version)
                 {
-                    data.Write((byte) LibraryCount);
-                    data.Write((byte) ElementCount);
+                    data.Write((byte)LibraryCount);
+                    data.Write((byte)ElementCount);
                 }
                 else
-                    data.Write((byte)ElementCount);                
+                    data.Write((byte)ElementCount);
             }
         }
 
@@ -136,29 +132,31 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
 
-            LibraryType = (MsexElementType) data.ReadByte();
+            LibraryType = (MsexElementType)data.ReadByte();
 
             int libraryCount = MsexVersion < CitpMsexVersions.Msex12Version ? data.ReadByte() : data.ReadUInt16();
 
             for (int n = 0; n < libraryCount; n++)
                 Libraries.Add(new ElementLibraryInformation(data, MsexVersion));
-            
+
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
 
-            data.Write((byte) LibraryType);
+            data.Write((byte)LibraryType);
 
             if (MsexVersion < CitpMsexVersions.Msex12Version)
-                data.Write((byte) Libraries.Count);
+                data.Write((byte)Libraries.Count);
             else
-                data.Write((UInt16) Libraries.Count);
+                data.Write((UInt16)Libraries.Count);
 
             foreach (ElementLibraryInformation info in Libraries)
             {

@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
@@ -12,7 +9,7 @@ namespace LXProtocols.Citp.Packets.Msex
     public static class CitpMsexVersions
     {
 
-        
+
         private static Version msex10Version;
 
         /// <summary>
@@ -23,15 +20,16 @@ namespace LXProtocols.Citp.Packets.Msex
         /// </value>
         public static Version Msex10Version
         {
-            get {
+            get
+            {
                 if (CitpMsexVersions.msex10Version == null)
                 {
                     msex10Version = new Version(1, 0);
                 }
-                return CitpMsexVersions.msex10Version; 
-            }            
+                return CitpMsexVersions.msex10Version;
+            }
         }
-                
+
         private static Version msex11Version = new Version(1, 1);
 
         /// <summary>
@@ -52,7 +50,7 @@ namespace LXProtocols.Citp.Packets.Msex
             }
         }
 
-        
+
         private static Version msex12Version = new Version(1, 2);
 
         /// <summary>

@@ -1,10 +1,5 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
-using LXProtocols.Citp;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
@@ -14,22 +9,23 @@ namespace LXProtocols.Citp.Packets.CaEx
         public string Value;
     }
 
-    public class CaExRecordCue:CaExHeader
+    public class CaExRecordCue : CaExHeader
     {
         #region Setup and Initialisation
 
         public CaExRecordCue()
             : base(CaExContentCodes.RecordCue)
-        {    
+        {
         }
 
         #endregion
 
         #region Packet Content
 
-        private List<RecordCueOption> options = new List<RecordCueOption>(); 
+        private List<RecordCueOption> options = new List<RecordCueOption>();
 
-        public List<RecordCueOption> Options {
+        public List<RecordCueOption> Options
+        {
             get { return options; }
             set { options = value; }
         }
@@ -38,6 +34,7 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -45,8 +42,8 @@ namespace LXProtocols.Citp.Packets.CaEx
             Options = new List<RecordCueOption>(optionCount);
             for (int n = 0; n < optionCount; n++)
             {
-                RecordCueOption option = new RecordCueOption() 
-                { 
+                RecordCueOption option = new RecordCueOption()
+                {
                     Name = data.ReadUcs2(),
                     Value = data.ReadUcs2()
                 };
@@ -54,11 +51,12 @@ namespace LXProtocols.Citp.Packets.CaEx
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            data.Write((byte) Options.Count);
-            foreach(RecordCueOption option in Options)
+            data.Write((byte)Options.Count);
+            foreach (RecordCueOption option in Options)
             {
                 data.WriteUcs2(option.Name);
                 data.WriteUcs2(option.Value);

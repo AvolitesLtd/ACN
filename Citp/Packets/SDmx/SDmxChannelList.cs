@@ -1,13 +1,9 @@
 ﻿using LXProtocols.Citp.IO;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.SDmx
 {
-    public class SDmxChannelList:SDmxHeader
+    public class SDmxChannelList : SDmxHeaderBase
     {
         public new const string PacketType = "ChLs";
 
@@ -15,7 +11,7 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         public SDmxChannelList()
             : base(PacketType)
-        {    
+        {
         }
 
         #endregion
@@ -41,6 +37,13 @@ namespace LXProtocols.Citp.Packets.SDmx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return HeaderSize + sizeof(ushort) + ChannelLevels.Count * (sizeof(byte) + sizeof(ushort) + sizeof(byte));
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -58,6 +61,7 @@ namespace LXProtocols.Citp.Packets.SDmx
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);

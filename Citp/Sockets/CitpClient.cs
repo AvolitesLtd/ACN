@@ -1,18 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Net.Sockets;
-using LXProtocols.Citp.Packets;
-using System.IO;
-using LXProtocols.Citp.Packets.Msex;
-using LXProtocols.Citp.Sockets;
-using System.Net;
+﻿using LXProtocols.Acn;
 using LXProtocols.Citp.IO;
+using LXProtocols.Citp.Packets;
+using System;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
 
 namespace LXProtocols.Citp.Sockets
 {
-    public class CitpClient:IDisposable
+    public class CitpClient : IDisposable
     {
         private TcpClient client = null;
 
@@ -22,7 +18,7 @@ namespace LXProtocols.Citp.Sockets
 
         public CitpClient(TcpClient client)
         {
-            this.client = client;            
+            this.client = client;
         }
 
         public virtual void Start()
@@ -41,7 +37,7 @@ namespace LXProtocols.Citp.Sockets
             try
             {
                 recieveState.SetLength(recieveState.WritePosition + recieveState.ReadNibble);
-                client.Client.BeginReceive(recieveState.GetBuffer(), (int) recieveState.WritePosition, recieveState.ReadNibble, SocketFlags.None, new AsyncCallback(OnRecieve), recieveState);
+                client.Client.BeginReceive(recieveState.GetBuffer(), (int)recieveState.WritePosition, recieveState.ReadNibble, SocketFlags.None, new AsyncCallback(OnRecieve), recieveState);
             }
             catch (Exception ex)
             {
@@ -58,7 +54,7 @@ namespace LXProtocols.Citp.Sockets
 
             try
             {
-                lock(this)
+                lock (this)
                 {
                     if (recieveState != null && client != null && client.Connected)
                     {
@@ -78,7 +74,7 @@ namespace LXProtocols.Citp.Sockets
                                     CitpTrace.RxPacket((IPEndPoint)client.Client.RemoteEndPoint, newPacket);
 
                                     //Packet has been read successfully.
-                                    NewPacket(this, new CitpNewPacketEventArgs((IPEndPoint)client.Client.LocalEndPoint, (IPEndPoint) client.Client.RemoteEndPoint, newPacket));
+                                    NewPacket(this, new CitpNewPacketEventArgs((IPEndPoint)client.Client.LocalEndPoint, (IPEndPoint)client.Client.RemoteEndPoint, newPacket));
                                 }
                             }
                         }
@@ -100,33 +96,83 @@ namespace LXProtocols.Citp.Sockets
                 if (restartRecieve)
                     StartRecieve(recieveState);
                 else
-                    RaiseDisconnected();                   
+                    RaiseDisconnected();
             }
         }
 
         public void BeginSend(CitpPacket citpMessage)
         {
-            if(client != null)
+            if (client == null)
+                return;
+
+            byte[] buffer = null;
+            try
             {
-                MemoryStream data = new MemoryStream();
-                CitpBinaryWriter writer = new CitpBinaryWriter(data);
+                // Create the memory stream to write the message to
+                int bufferSize = citpMessage.GetBufferSize();
+                MemoryStream stream;
+                if (bufferSize > 0)
+                {
+                    // If we have a defined buffer size then use that create a stream of that size
+                    stream = ArrayPoolHelper.CreateMemoryStream(bufferSize, out buffer);
+                }
+                else
+                {
+                    stream = new MemoryStream();
+                }
 
-                citpMessage.WriteData(writer);
-                ((CitpHeader)citpMessage).WriteMessageSize(writer);
+                using (stream)
+                using (CitpBinaryWriter writer = new CitpBinaryWriter(stream))
+                {
 
-                client.Client.BeginSend(data.GetBuffer(), 0, (int) data.Length, SocketFlags.None, new AsyncCallback(OnSendCompleted), null);
+                    citpMessage.WriteData(writer);
+                    ((CitpHeader)citpMessage).WriteMessageSize(writer);
 
-                CitpTrace.TxPacket((IPEndPoint)client.Client.RemoteEndPoint,citpMessage);
+                    int size = bufferSize > 0
+                        ? (int)stream.Position
+                        : (int)stream.Length;
+
+                    SendState state = new SendState()
+                    {
+                        Socket = client.Client,
+                        Buffer = buffer
+                    };
+
+                    client.Client.BeginSend(stream.GetBuffer(), 0, size, SocketFlags.None, OnSendCompleted, state);
+                }
+
+                CitpTrace.TxPacket((IPEndPoint)client.Client.RemoteEndPoint, citpMessage);
+            }
+            catch (Exception ex)
+            {
+                if (buffer != null)
+                    ArrayPoolHelper.BufferPool.Return(buffer);
+
+                OnUnhandledException(ex);
             }
         }
 
-        private void OnSendCompleted(IAsyncResult result)
+        private void OnSendCompleted(IAsyncResult ar)
         {
+            SendState state = (SendState)ar.AsyncState;
+            try
+            {
+                state.Socket.EndSendTo(ar);
+            }
+            catch (Exception ex)
+            {
+                OnUnhandledException(ex);
+            }
+            finally
+            {
+                if (state.Buffer != null)
+                    ArrayPoolHelper.BufferPool.Return(state.Buffer);
+            }
         }
-           
+
         protected void OnUnhandledException(Exception ex)
         {
-            if (UnhandledException != null) UnhandledException(this, new UnhandledExceptionEventArgs((object)ex, false));
+            if (UnhandledException != null) UnhandledException(this, new UnhandledExceptionEventArgs(ex, false));
         }
 
         private bool disposed = false;
@@ -140,14 +186,14 @@ namespace LXProtocols.Citp.Sockets
         {
             disposed = true;
 
-            lock(this)
+            lock (this)
             {
                 if (client != null)
                 {
                     client.Close();
                     client = null;
-                }  
-            }          
+                }
+            }
         }
     }
 }

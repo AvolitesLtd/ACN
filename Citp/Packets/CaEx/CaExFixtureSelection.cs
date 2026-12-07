@@ -1,15 +1,11 @@
 ﻿using LXProtocols.Citp.IO;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
     public class CaExFixtureSelection : CaExHeader
     {
-         #region Setup and Initialisation
+        #region Setup and Initialisation
 
         public CaExFixtureSelection()
             : base(CaExContentCodes.FixtureSelection)
@@ -31,17 +27,19 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write        
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
 
             int count = data.ReadUInt16();
-            for(int n=0;n<count;n++)
+            for (int n = 0; n < count; n++)
             {
                 FixtureIds.Add(data.ReadUInt32());
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);

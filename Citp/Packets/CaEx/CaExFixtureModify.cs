@@ -1,15 +1,12 @@
 ﻿using LXProtocols.Citp.IO;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
     public class CaExFixtureModify : CaExHeader
     {
-         #region Setup and Initialisation
+        #region Setup and Initialisation
 
         public CaExFixtureModify()
             : base(CaExContentCodes.FixtureModify)
@@ -43,7 +40,7 @@ namespace LXProtocols.Citp.Packets.CaEx
             public string Circuit = string.Empty;
             public string Note = string.Empty;
             public Coordinate Position = new Coordinate();
-            public Coordinate Angle= new Coordinate();
+            public Coordinate Angle = new Coordinate();
         }
 
         #endregion
@@ -61,6 +58,7 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -86,6 +84,7 @@ namespace LXProtocols.Citp.Packets.CaEx
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
@@ -94,7 +93,7 @@ namespace LXProtocols.Citp.Packets.CaEx
             foreach (FixtureChange change in Fixtures)
             {
                 data.Write(change.FixtureId);
-                data.Write((byte) change.ChangedFields);
+                data.Write((byte)change.ChangedFields);
                 data.Write(change.Patched);
                 data.Write(change.DMXUniverse);
                 data.Write(change.DMXAddress);

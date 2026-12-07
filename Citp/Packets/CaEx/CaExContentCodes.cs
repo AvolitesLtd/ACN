@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace LXProtocols.Citp.Packets.CaEx
+﻿namespace LXProtocols.Citp.Packets.CaEx
 {
-    public enum CaExContentCodes:uint
+    public enum CaExContentCodes : uint
     {
         Nack = 0xFFFFFFFF,
         GetLiveViewStatus = 0x100,

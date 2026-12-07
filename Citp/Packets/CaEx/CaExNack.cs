@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
@@ -16,13 +10,13 @@ namespace LXProtocols.Citp.Packets.CaEx
         RequestRefused = 3
     }
 
-    public class CaExNack:CaExHeader
+    public class CaExNack : CaExHeader
     {
         #region Setup and Initialisation
 
         public CaExNack()
             : base(CaExContentCodes.Nack)
-        {    
+        {
         }
 
         #endregion
@@ -35,16 +29,18 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
-            Reason = (CaExNackReason) data.ReadByte();
+            Reason = (CaExNackReason)data.ReadByte();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            data.Write((byte) Reason);
+            data.Write((byte)Reason);
         }
 
         #endregion

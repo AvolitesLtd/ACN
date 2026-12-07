@@ -1,20 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 using LXProtocols.Citp.Packets.Msex;
+using System;
 
 namespace LXProtocols.Citp.Packets
 {
-    public class CitpMsexHeader : CitpHeader
+    public class CitpMsexHeader : CitpHeaderBase
     {
-        public const string PacketType = "MSEX";        
+        public const string PacketType = "MSEX";
 
-        public CitpMsexHeader():base(PacketType)
+        public CitpMsexHeader() : base(PacketType)
         {
             MsexVersion = CitpMsexVersions.Msex10Version;
-        }        
+        }
 
         #region Packet Content
 
@@ -24,7 +21,7 @@ namespace LXProtocols.Citp.Packets
         /// <value>
         /// The msex version.
         /// </value>
-        public Version MsexVersion { get; set; }        
+        public Version MsexVersion { get; set; }
 
         public string LayerContentType { get; set; }
 
@@ -32,6 +29,13 @@ namespace LXProtocols.Citp.Packets
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return -1;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -41,6 +45,7 @@ namespace LXProtocols.Citp.Packets
             LayerContentType = data.ReadCookie();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);

@@ -1,13 +1,9 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.FPtc
 {
-    public class FPtcUnpatch : FPtcHeader
+    public class FPtcUnpatch : FPtcHeaderBase
     {
         public new const string PacketType = "UPtc";
 
@@ -22,7 +18,7 @@ namespace LXProtocols.Citp.Packets.FPtc
 
         #region Packet Content
 
-        private List<ushort> fixtureIdentifiers = new List<ushort>();
+        private readonly List<ushort> fixtureIdentifiers = new List<ushort>();
 
         public List<ushort> FixtureIdentifiers
         {
@@ -34,6 +30,13 @@ namespace LXProtocols.Citp.Packets.FPtc
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return HeaderSize + sizeof(ushort) + FixtureIdentifiers.Count * sizeof(ushort);
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -43,11 +46,12 @@ namespace LXProtocols.Citp.Packets.FPtc
                 FixtureIdentifiers.Add(data.ReadUInt16());
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
             data.Write((ushort)FixtureIdentifiers.Count);
-            foreach(ushort id in FixtureIdentifiers)
+            foreach (ushort id in FixtureIdentifiers)
                 data.Write(id);
         }
 

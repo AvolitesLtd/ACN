@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexGenericElementInformation:CitpMsexHeader
+    public class CitpMsexGenericElementInformation : CitpMsexHeader
     {
         public new const string PacketType = "GLEI";
 
@@ -35,7 +32,7 @@ namespace LXProtocols.Citp.Packets.Msex
             set { libraryId = value; }
         }
 
-        private List<ElementInfomation> elements = new List<ElementInfomation>();
+        private readonly List<ElementInfomation> elements = new List<ElementInfomation>();
 
         public List<ElementInfomation> Elements
         {
@@ -96,6 +93,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -110,13 +108,14 @@ namespace LXProtocols.Citp.Packets.Msex
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            
+
             //This message is not in the 1.0 spec, server should ignore the empty header.
             if (MsexVersion > CitpMsexVersions.Msex10Version)
-            {                
+            {
                 data.WriteMsexLibraryId(LibraryId);
 
                 if (MsexVersion < CitpMsexVersions.Msex12Version)

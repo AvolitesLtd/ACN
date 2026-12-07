@@ -1,11 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.Packets;
-using LXProtocols.Citp.IO;
-using LXProtocols.Citp.Packets.Msex;
+﻿using LXProtocols.Citp.IO;
+using System;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
@@ -28,7 +22,7 @@ namespace LXProtocols.Citp.Packets.Msex
         #endregion
 
         #region Packet Content
-                
+
         public byte ElementNumber { get; set; }
 
         public MsexElementType LibraryType { get; set; }
@@ -58,6 +52,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -78,6 +73,7 @@ namespace LXProtocols.Citp.Packets.Msex
             ThumbnailBuffer = data.ReadData(bufferSize);
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
@@ -94,7 +90,7 @@ namespace LXProtocols.Citp.Packets.Msex
             data.Write(ThumbnailWidth);
             data.Write(ThumbnailHeight);
 
-            data.Write((UInt16) ThumbnailBuffer.Length);
+            data.Write((UInt16)ThumbnailBuffer.Length);
             data.Write(ThumbnailBuffer);
         }
 

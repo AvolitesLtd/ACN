@@ -1,9 +1,5 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.FInf
 {
@@ -41,7 +37,7 @@ namespace LXProtocols.Citp.Packets.FInf
         }
     }
 
-    public class FInfLiveStatus : FInfHeader
+    public class FInfLiveStatus : FInfHeaderBase
     {
         public new const string PacketType = "LSta";
 
@@ -70,6 +66,17 @@ namespace LXProtocols.Citp.Packets.FInf
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            int totalStatusSize = 0;
+            for (int i = 0; i < LiveStatus.Count; i++)
+                totalStatusSize += sizeof(ushort) + FlagSize + FlagSize;
+
+            return HeaderSize + sizeof(ushort) + sizeof(byte) + totalStatusSize;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -89,9 +96,10 @@ namespace LXProtocols.Citp.Packets.FInf
 
                 LiveStatus.Add(status);
             }
-                
+
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
@@ -102,7 +110,7 @@ namespace LXProtocols.Citp.Packets.FInf
                 data.Write(status.FixtureIdentifier);
                 data.Write(status.FlagMask);
                 data.Write(status.Flags);
-            }                
+            }
         }
 
         #endregion

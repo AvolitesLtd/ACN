@@ -1,20 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
-    public class CaExEnterShow:CaExHeader
+    public class CaExEnterShow : CaExHeader
     {
         #region Setup and Initialisation
 
         public CaExEnterShow()
             : base(CaExContentCodes.EnterShow)
-        {    
+        {
         }
 
         #endregion
@@ -27,12 +21,14 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
             Name = data.ReadUcs2();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);

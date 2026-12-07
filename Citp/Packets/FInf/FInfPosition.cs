@@ -1,9 +1,5 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.FInf
 {
@@ -18,7 +14,7 @@ namespace LXProtocols.Citp.Packets.FInf
         public float PositionZ { get; set; }
     }
 
-    public class FInfPosition : FInfHeader
+    public class FInfPosition : FInfHeaderBase
     {
         public new const string PacketType = "Posi";
 
@@ -45,6 +41,14 @@ namespace LXProtocols.Citp.Packets.FInf
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            const int positionSize = sizeof(ushort) + sizeof(float) + sizeof(float) + sizeof(float);
+            return HeaderSize + sizeof(ushort) + Positions.Count * positionSize;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -63,9 +67,9 @@ namespace LXProtocols.Citp.Packets.FInf
 
                 Positions.Add(position);
             }
-                
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
@@ -76,7 +80,7 @@ namespace LXProtocols.Citp.Packets.FInf
                 data.Write(position.PositionX);
                 data.Write(position.PositionY);
                 data.Write(position.PositionZ);
-            }                
+            }
         }
 
         #endregion

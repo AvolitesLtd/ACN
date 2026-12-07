@@ -1,10 +1,6 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
@@ -12,7 +8,7 @@ namespace LXProtocols.Citp.Packets.CaEx
     /// Use this message to set the fixture identifier from the capture Id.
     /// </summary>
     /// <seealso cref="Citp.Packets.CaEx.CaExHeader" />
-    public class CaExFixtureIdentify:CaExHeader
+    public class CaExFixtureIdentify : CaExHeader
     {
         #region Setup and Initialisation
 
@@ -21,7 +17,7 @@ namespace LXProtocols.Citp.Packets.CaEx
         /// </summary>
         public CaExFixtureIdentify()
             : base(CaExContentCodes.FixtureIdentify)
-        {    
+        {
         }
 
         #endregion
@@ -44,7 +40,7 @@ namespace LXProtocols.Citp.Packets.CaEx
             public int FixtureId;
         }
 
-        private List<CaptureToFixtureLink> fixtureLinks = new List<CaptureToFixtureLink>();
+        private readonly List<CaptureToFixtureLink> fixtureLinks = new List<CaptureToFixtureLink>();
 
         /// <summary>
         /// Gets a list of links between Capture Id's and fixture identifiers.
@@ -77,12 +73,12 @@ namespace LXProtocols.Citp.Packets.CaEx
             FixtureLinks.Clear();
 
             int count = data.ReadUInt16();
-            for (int n = 0; n < count;n++)
+            for (int n = 0; n < count; n++)
             {
                 CaptureToFixtureLink link = new CaptureToFixtureLink()
                 {
                     CaptureInstanceId = new Guid(data.ReadData(15)).FromNetwork(),
-                    FixtureId = (int) data.ReadUInt32()
+                    FixtureId = (int)data.ReadUInt32()
                 };
 
                 FixtureLinks.Add(link);
@@ -96,11 +92,11 @@ namespace LXProtocols.Citp.Packets.CaEx
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            data.Write((ushort) FixtureLinks.Count);
-            foreach(var link in FixtureLinks)
+            data.Write((ushort)FixtureLinks.Count);
+            foreach (var link in FixtureLinks)
             {
                 data.WriteGuid(link.CaptureInstanceId);
-                data.Write((uint) link.FixtureId);
+                data.Write((uint)link.FixtureId);
             }
         }
 

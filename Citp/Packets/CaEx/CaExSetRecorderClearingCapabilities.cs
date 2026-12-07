@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
@@ -21,7 +15,7 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         public CaExSetRecorderClearingCapabilities()
             : base(CaExContentCodes.SetRecorderClearingCapabilities)
-        {    
+        {
         }
 
         #endregion
@@ -34,16 +28,18 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
-            Availability = (RecorderClearingAvailability) data.ReadByte();
+            Availability = (RecorderClearingAvailability)data.ReadByte();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            data.Write((byte) Availability);
+            data.Write((byte)Availability);
         }
 
         #endregion
