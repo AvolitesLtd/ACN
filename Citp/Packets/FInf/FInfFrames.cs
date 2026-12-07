@@ -1,13 +1,9 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.FInf
 {
-    public class FInfFrames:FInfHeader
+    public class FInfFrames : FInfHeaderBase
     {
         public new const string PacketType = "Fram";
 
@@ -50,6 +46,21 @@ namespace LXProtocols.Citp.Packets.FInf
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            int totalFilterSize = 0;
+            for (int i = 0; i < FrameFilters.Count; i++)
+                totalFilterSize += SizeOfUcs1(FrameFilters[i]);
+
+            int totalGoboSize = 0;
+            for (int i = 0; i < FrameGobos.Count; i++)
+                totalGoboSize += SizeOfUcs1(FrameGobos[i]);
+
+            return HeaderSize + sizeof(ushort) + sizeof(byte) + sizeof(byte) + totalFilterSize + totalGoboSize;
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -64,12 +75,13 @@ namespace LXProtocols.Citp.Packets.FInf
                 FrameGobos.Add(data.ReadUcs1());
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
 
             data.Write(FixtureIdentifier);
-            data.Write((byte) FrameFilters.Count);
+            data.Write((byte)FrameFilters.Count);
             data.Write((byte)FrameGobos.Count);
 
             foreach (string name in FrameFilters)
