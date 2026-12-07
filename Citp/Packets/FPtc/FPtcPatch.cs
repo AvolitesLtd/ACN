@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.FPtc
 {
-    public class FPtcPatch : FPtcHeader
+    public class FPtcPatch : FPtcHeaderBase
     {
         public new const string PacketType = "Ptch";
 
@@ -38,6 +33,12 @@ namespace LXProtocols.Citp.Packets.FPtc
 
         #region Read/Write
 
+        public override int GetBufferSize()
+        {
+            return HeaderSize + sizeof(ushort) + sizeof(byte) + sizeof(byte) + sizeof(ushort) + sizeof(ushort) + SizeOfUcs1(FixtureMake) + SizeOfUcs1(FixtureName);
+        }
+
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -51,6 +52,7 @@ namespace LXProtocols.Citp.Packets.FPtc
             FixtureName = data.ReadUcs1();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
