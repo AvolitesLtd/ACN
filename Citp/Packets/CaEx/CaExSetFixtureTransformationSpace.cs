@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
     /// <summary>
     /// The different types or position/orientation space to use with reference to fixture position and orientation
     /// </summary>
-    public enum TransformSpaces:byte
+    public enum TransformSpaces : byte
     {
         /// <summary>
         /// Fixtures are hung with a direction along (0, -1, 0). Conventional fixtures have their up along (0, 0, -1) and moving heads have their display in (0, 0, 1).
@@ -20,7 +14,7 @@ namespace LXProtocols.Citp.Packets.CaEx
         /// <summary>
         /// As Native, but moving heads have their neutral pan "home" along (0, 0, -1).
         /// </summary>
-        PanHome = 1    
+        PanHome = 1
     }
 
     /// <summary>
@@ -31,7 +25,7 @@ namespace LXProtocols.Citp.Packets.CaEx
     /// The Capture visualiser uses the base position as the origin for all positions and orientations. However often the beam origin can be a more useful origin and so this is where PanHome can be useful.
     /// </remarks>
     /// <seealso cref="Citp.Packets.CaEx.CaExHeader" />
-    public class CaExSetFixtureTransformationSpace:CaExHeader
+    public class CaExSetFixtureTransformationSpace : CaExHeader
     {
         #region Setup and Initialisation
 
@@ -40,7 +34,7 @@ namespace LXProtocols.Citp.Packets.CaEx
         /// </summary>
         public CaExSetFixtureTransformationSpace()
             : base(CaExContentCodes.SetFixtureTransformationSpace)
-        {    
+        {
         }
 
         #endregion
@@ -70,7 +64,7 @@ namespace LXProtocols.Citp.Packets.CaEx
         {
             base.ReadData(data);
 
-            TransformationSpace = (TransformSpaces) data.ReadByte();
+            TransformationSpace = (TransformSpaces)data.ReadByte();
         }
 
         /// <summary>
@@ -81,7 +75,7 @@ namespace LXProtocols.Citp.Packets.CaEx
         {
             base.WriteData(data);
 
-            data.Write((byte) TransformationSpace);
+            data.Write((byte)TransformationSpace);
         }
 
         #endregion

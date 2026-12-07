@@ -1,21 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using LXProtocols.Citp.IO;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
-    public class CaExLiveViewImage:CaExHeader
+    public class CaExLiveViewImage : CaExHeader
     {
         #region Setup and Initialisation
 
         public CaExLiveViewImage()
             : base(CaExContentCodes.LiveViewImage)
-        {    
+        {
         }
 
         #endregion
@@ -30,22 +24,24 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
-            Format = (LiveViewImageFormat) data.ReadByte();
+            Format = (LiveViewImageFormat)data.ReadByte();
             uint dataSize = data.ReadUInt32();
-            Data = data.ReadData((int) dataSize);
+            Data = data.ReadData((int)dataSize);
 
             //If we where not able to read enough data to fill the image data then throw EndOfStream so we can wait for more data.
             if (Data.Length != dataSize)
                 throw new EndOfStreamException();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            data.Write((byte) Format);
+            data.Write((byte)Format);
             data.Write(Data.Length);
             data.Write(Data);
         }

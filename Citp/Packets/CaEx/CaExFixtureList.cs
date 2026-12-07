@@ -1,9 +1,6 @@
 ﻿using LXProtocols.Citp.IO;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
@@ -58,7 +55,7 @@ namespace LXProtocols.Citp.Packets.CaEx
 
     public class CaExFixtureList : CaExHeader
     {
-         #region Setup and Initialisation
+        #region Setup and Initialisation
 
         public CaExFixtureList()
             : base(CaExContentCodes.FixtureList)
@@ -138,15 +135,16 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
 
-            Type = (FixtureChanges) data.ReadByte();
-            
+            Type = (FixtureChanges)data.ReadByte();
+
             int count = data.ReadUInt16();
             Fixtures.Clear();
-            for(int n=0; n<count;n++)
+            for (int n = 0; n < count; n++)
             {
                 FixtureInformation information = new FixtureInformation()
                 {
@@ -176,11 +174,11 @@ namespace LXProtocols.Citp.Packets.CaEx
             List<FixtureLink> links = new List<FixtureLink>();
 
             int count = data.ReadByte();
-            for (int n = 0; n < count;n++)
+            for (int n = 0; n < count; n++)
             {
                 FixtureLink link = new FixtureLink()
                 {
-                    Type = (FixtureLinkType) data.ReadByte()
+                    Type = (FixtureLinkType)data.ReadByte()
                 };
 
                 int linkDataSize = data.ReadUInt16();
@@ -191,14 +189,15 @@ namespace LXProtocols.Citp.Packets.CaEx
             return links;
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
 
             data.Write((byte)Type);
             data.Write((UInt16)Fixtures.Count);
-            
-            foreach(FixtureInformation fixture in Fixtures)
+
+            foreach (FixtureInformation fixture in Fixtures)
             {
                 data.Write(fixture.FixtureId);
                 data.WriteUcs2(fixture.ManufacturerName);
@@ -206,13 +205,14 @@ namespace LXProtocols.Citp.Packets.CaEx
                 data.WriteUcs2(fixture.ModeName);
                 data.Write(fixture.ChannelCount);
                 data.Write(fixture.IsDimmer);
-                data.Write((byte) fixture.Links.Count);
-                foreach(FixtureLink link in fixture.Links)
+                data.Write((byte)fixture.Links.Count);
+                foreach (FixtureLink link in fixture.Links)
                 {
                     data.Write((byte)link.Type);
-                    data.Write((UInt16) link.Data.Length);
+                    data.Write((UInt16)link.Data.Length);
                     data.Write(link.Data);
-                };
+                }
+                ;
                 data.Write(fixture.IsPatched);
                 data.Write(fixture.DMXUniverse);
                 data.Write(fixture.DMXAddress);

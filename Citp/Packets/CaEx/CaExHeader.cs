@@ -1,15 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
-using LXProtocols.Citp.Packets;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
-    public class CaExHeader:CitpHeader
+    public class CaExHeader : CitpHeaderBase
     {
         public const string PacketType = "CAEX";
 
@@ -35,6 +28,12 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
+        public override int GetBufferSize()
+        {
+            return -1;
+        }
+
         /// <summary>
         /// Reads the packet information from the specified stream.
         /// </summary>
@@ -46,7 +45,7 @@ namespace LXProtocols.Citp.Packets.CaEx
         {
             base.ReadData(data);
 
-            ContentCode = (CaExContentCodes) data.ReadUInt32();
+            ContentCode = (CaExContentCodes)data.ReadUInt32();
         }
 
         /// <summary>
@@ -56,7 +55,7 @@ namespace LXProtocols.Citp.Packets.CaEx
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            data.Write((uint) ContentCode);
+            data.Write((uint)ContentCode);
 
         }
 

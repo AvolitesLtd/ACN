@@ -1,15 +1,11 @@
 ﻿using LXProtocols.Citp.IO;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
     public class CaExFixtureRemove : CaExHeader
     {
-         #region Setup and Initialisation
+        #region Setup and Initialisation
 
         public CaExFixtureRemove()
             : base(CaExContentCodes.FixtureRemove)
@@ -31,6 +27,7 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -42,6 +39,7 @@ namespace LXProtocols.Citp.Packets.CaEx
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);

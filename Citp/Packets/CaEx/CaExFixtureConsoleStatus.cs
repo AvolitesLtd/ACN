@@ -1,15 +1,11 @@
 ﻿using LXProtocols.Citp.IO;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
     public class CaExFixtureConsoleStatus : CaExHeader
     {
-         #region Setup and Initialisation
+        #region Setup and Initialisation
 
         public CaExFixtureConsoleStatus()
             : base(CaExContentCodes.FixtureConsoleStatus)
@@ -44,13 +40,14 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write        
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
 
             int count = data.ReadUInt16();
             Fixtures.Clear();
-            for(int n=0;n<count;n++)
+            for (int n = 0; n < count; n++)
             {
                 FixtureStatus status = new FixtureStatus()
                 {
@@ -63,13 +60,14 @@ namespace LXProtocols.Citp.Packets.CaEx
             }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
 
             data.Write((ushort)Fixtures.Count);
 
-            foreach(FixtureStatus status in Fixtures)
+            foreach (FixtureStatus status in Fixtures)
             {
                 data.Write(status.FixtureId);
                 data.Write(status.Locked);

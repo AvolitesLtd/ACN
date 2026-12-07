@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
@@ -16,13 +10,13 @@ namespace LXProtocols.Citp.Packets.CaEx
         Gamma = 3
     }
 
-    public class CaExLiveViewStatus:CaExHeader
+    public class CaExLiveViewStatus : CaExHeader
     {
         #region Setup and Initialisation
 
         public CaExLiveViewStatus()
             : base(CaExContentCodes.LiveViewStatus)
-        {    
+        {
         }
 
         #endregion
@@ -47,6 +41,7 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -61,10 +56,11 @@ namespace LXProtocols.Citp.Packets.CaEx
             CameraFocusZ = data.ReadSingle();
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
-            data.Write((byte) Availability);
+            data.Write((byte)Availability);
             data.Write(Width);
             data.Write(Height);
             data.Write(CameraPositionX);

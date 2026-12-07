@@ -1,10 +1,5 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using LXProtocols.Citp;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.CaEx
 {
@@ -15,13 +10,13 @@ namespace LXProtocols.Citp.Packets.CaEx
         public string Help;
     }
 
-    public class CaExSetCueRecordingCapabilities:CaExHeader
+    public class CaExSetCueRecordingCapabilities : CaExHeader
     {
         #region Setup and Initialisation
 
         public CaExSetCueRecordingCapabilities()
             : base(CaExContentCodes.SetCueRecordingCapabilities)
-        {    
+        {
         }
 
         #endregion
@@ -42,6 +37,7 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -61,15 +57,16 @@ namespace LXProtocols.Citp.Packets.CaEx
 
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
             data.Write(Availability);
-            data.Write((byte) Options.Count);
+            data.Write((byte)Options.Count);
             foreach (CueRecordingOption option in Options)
             {
                 data.WriteUcs2(option.Name);
-                data.WriteUcs2(string.Join("\t",option.Choices));
+                data.WriteUcs2(string.Join("\t", option.Choices));
                 data.WriteUcs2(option.Help);
             }
         }
