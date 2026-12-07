@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexGetElementLibraryInformation:CitpMsexHeader
+    public class CitpMsexGetElementLibraryInformation : CitpMsexHeader
     {
         public new const string PacketType = "GELI";
 
@@ -44,11 +41,12 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
 
-            LibraryType = (MsexElementType) data.ReadByte();
+            LibraryType = (MsexElementType)data.ReadByte();
 
             if (MsexVersion > CitpMsexVersions.Msex10Version) LibraryParentId = data.ReadMsexLibraryId();
 
@@ -63,11 +61,12 @@ namespace LXProtocols.Citp.Packets.Msex
 
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
 
-            data.Write((byte) LibraryType);
+            data.Write((byte)LibraryType);
             if (MsexVersion > CitpMsexVersions.Msex10Version) data.WriteMsexLibraryId(LibraryParentId);
 
             if (MsexVersion < CitpMsexVersions.Msex12Version)

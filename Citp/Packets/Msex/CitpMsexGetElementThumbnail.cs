@@ -1,9 +1,6 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
@@ -34,7 +31,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         public CitpMsexLibraryId LibraryId { get; set; }
 
-        private List<byte> elementNumbers = new List<byte>();
+        private readonly List<byte> elementNumbers = new List<byte>();
 
         public List<byte> ElementNumbers
         {
@@ -45,6 +42,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -52,8 +50,8 @@ namespace LXProtocols.Citp.Packets.Msex
             ThumbnailFormat = data.ReadCookie();
             ThumbnailWidth = data.ReadUInt16();
             ThumbnailHeight = data.ReadUInt16();
-            ThumbnailFlags = (ThumbnailOptions) data.ReadByte();
-            LibraryType = (MsexElementType) data.ReadByte();
+            ThumbnailFlags = (ThumbnailOptions)data.ReadByte();
+            LibraryType = (MsexElementType)data.ReadByte();
 
             if (MsexVersion < CitpMsexVersions.Msex11Version)
                 LibraryId = new CitpMsexLibraryId(data.ReadByte());
@@ -61,10 +59,11 @@ namespace LXProtocols.Citp.Packets.Msex
                 LibraryId = data.ReadMsexLibraryId();
 
             int elementCount = (MsexVersion < CitpMsexVersions.Msex12Version) ? data.ReadByte() : data.ReadUInt16();
-            for(int n=0;n<elementCount;n++)
+            for (int n = 0; n < elementCount; n++)
                 ElementNumbers.Add(data.ReadByte());
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
@@ -81,9 +80,9 @@ namespace LXProtocols.Citp.Packets.Msex
                 data.WriteMsexLibraryId(LibraryId);
 
             if (MsexVersion < CitpMsexVersions.Msex12Version)
-                data.Write((byte) ElementNumbers.Count);
+                data.Write((byte)ElementNumbers.Count);
             else
-                data.Write((UInt16) ElementNumbers.Count);
+                data.Write((UInt16)ElementNumbers.Count);
 
             foreach (byte element in ElementNumbers)
                 data.Write(element);

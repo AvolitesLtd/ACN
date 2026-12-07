@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
@@ -35,7 +32,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Operators
 
-        public static bool operator == (CitpMsexLibraryId a,CitpMsexLibraryId b)
+        public static bool operator ==(CitpMsexLibraryId a, CitpMsexLibraryId b)
         {
             return a.Level == b.Level && a.Level1 == b.Level1 && a.Level2 == b.Level2 && a.Level3 == b.Level3;
         }
@@ -69,7 +66,7 @@ namespace LXProtocols.Citp.Packets.Msex
         /// </returns>
         public override int GetHashCode()
         {
-            return new Tuple<byte,byte,byte,byte>(Level, Level1, Level2, Level3).GetHashCode();
+            return new Tuple<byte, byte, byte, byte>(Level, Level1, Level2, Level3).GetHashCode();
         }
 
         #endregion
@@ -111,7 +108,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         public static CitpMsexLibraryId Parse(string libraryId)
         {
-            string[] elements = libraryId.Split(':','/','_','@');
+            string[] elements = libraryId.Split(':', '/', '_', '@');
 
             if (elements.Length != 4)
                 throw new ArgumentException(@"The library id is not in the correct format. It must follow the format N:N/N/N", libraryId);
@@ -124,15 +121,15 @@ namespace LXProtocols.Citp.Packets.Msex
                 Level3 = byte.Parse(elements[3])
             };
 
-            return id;           
+            return id;
         }
 
         public override string ToString()
         {
-            return string.Format("{0}:{1}/{2}/{3}",Level,Level1,Level2,Level3);
+            return string.Format("{0}:{1}/{2}/{3}", Level, Level1, Level2, Level3);
         }
 
-        private static CitpMsexLibraryId empty = new CitpMsexLibraryId();
+        private static readonly CitpMsexLibraryId empty = new CitpMsexLibraryId();
 
         public static CitpMsexLibraryId Empty
         {
@@ -141,7 +138,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
     }
 
-    public class CitpMsexLibraryIdComparer:IEqualityComparer<CitpMsexLibraryId>
+    public class CitpMsexLibraryIdComparer : IEqualityComparer<CitpMsexLibraryId>
     {
 
         public bool Equals(CitpMsexLibraryId x, CitpMsexLibraryId y)
@@ -151,7 +148,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         public int GetHashCode(CitpMsexLibraryId obj)
         {
-            return obj.Level.GetHashCode() ^ obj.Level1.GetHashCode() ^obj.Level2.GetHashCode() ^obj.Level3.GetHashCode();
+            return obj.Level.GetHashCode() ^ obj.Level1.GetHashCode() ^ obj.Level2.GetHashCode() ^ obj.Level3.GetHashCode();
         }
     }
 }

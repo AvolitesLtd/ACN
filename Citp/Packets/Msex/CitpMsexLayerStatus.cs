@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexLayerStatus:CitpMsexHeader
+    public class CitpMsexLayerStatus : CitpMsexHeader
     {
         public new const string PacketType = "LSta";
 
@@ -28,17 +25,17 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Packet Content
 
-        private List<LayerStatus> layers = new List<LayerStatus>();
+        private readonly List<LayerStatus> layers = new List<LayerStatus>();
 
         public List<LayerStatus> Layers
         {
             get { return layers; }
         }
 
-        public class LayerStatus:CitpMsexHeader
+        public class LayerStatus : CitpMsexHeader
         {
             public LayerStatus()
-            { 
+            {
             }
 
             public LayerStatus(CitpBinaryReader data, Version msexVersion)
@@ -110,7 +107,7 @@ namespace LXProtocols.Citp.Packets.Msex
                 data.Write(MediaPosition);
                 data.Write(MediaLength);
                 data.Write(MediaFPS);
-                data.Write(LayerStatusFlags);               
+                data.Write(LayerStatusFlags);
             }
         }
 
@@ -118,29 +115,31 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
 
             byte layerCount = data.ReadByte();
-            for(int n=0;n<layerCount;n++)
+            for (int n = 0; n < layerCount; n++)
             {
                 Layers.Add(new LayerStatus(data, MsexVersion));
-            }            
+            }
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
 
-            data.Write((byte) Layers.Count);
+            data.Write((byte)Layers.Count);
 
             foreach (LayerStatus layer in Layers)
             {
                 layer.MsexVersion = MsexVersion; //Avoid the layers sending a different version to the packet.
                 layer.WriteData(data);
             }
-            
+
         }
 
         #endregion

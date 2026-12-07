@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
+﻿using LXProtocols.Citp.IO;
+using System;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexStreamFrame:CitpMsexHeader
+    public class CitpMsexStreamFrame : CitpMsexHeader
     {
         public new const string PacketType = "StFr";
 
@@ -43,6 +39,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -59,6 +56,7 @@ namespace LXProtocols.Citp.Packets.Msex
             FrameBuffer = data.ReadData(bufferSize);
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);

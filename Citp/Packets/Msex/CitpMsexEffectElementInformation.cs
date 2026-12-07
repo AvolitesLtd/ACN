@@ -1,13 +1,10 @@
-﻿using System;
+﻿using LXProtocols.Citp.IO;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.IO;
-using LXProtocols.Citp.IO;
 
 namespace LXProtocols.Citp.Packets.Msex
 {
-    public class CitpMsexEffectElementInformation:CitpMsexHeader
+    public class CitpMsexEffectElementInformation : CitpMsexHeader
     {
         public new const string PacketType = "EEIn";
 
@@ -39,7 +36,7 @@ namespace LXProtocols.Citp.Packets.Msex
             set { libraryId = value; }
         }
 
-        private List<EffectInfomation> elements = new List<EffectInfomation>();
+        private readonly List<EffectInfomation> elements = new List<EffectInfomation>();
 
         public List<EffectInfomation> Elements
         {
@@ -68,11 +65,11 @@ namespace LXProtocols.Citp.Packets.Msex
 
             public string EffectName { get; set; }
 
-            private List<string> effectParameterNames = new List<string>();
+            private readonly List<string> effectParameterNames = new List<string>();
 
             public List<string> EffectParameterNames
             {
-                get { return effectParameterNames; }                
+                get { return effectParameterNames; }
             }
 
             public override void ReadData(CitpBinaryReader data)
@@ -114,6 +111,7 @@ namespace LXProtocols.Citp.Packets.Msex
 
         #region Read/Write
 
+        /// <inheritdoc/>
         public override void ReadData(CitpBinaryReader data)
         {
             base.ReadData(data);
@@ -129,6 +127,7 @@ namespace LXProtocols.Citp.Packets.Msex
                 Elements.Add(new EffectInfomation(data, MsexVersion));
         }
 
+        /// <inheritdoc/>
         public override void WriteData(CitpBinaryWriter data)
         {
             base.WriteData(data);
