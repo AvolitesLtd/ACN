@@ -36,4 +36,7 @@
   <ItemGroup>
     <PackageReference Include="System.Drawing.Common" Version="4.7.2" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Acn\LXProtocols.Acn.csproj" />
+  </ItemGroup>
 </Project>
